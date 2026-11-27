@@ -1,0 +1,316 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-color-mode="dark"], [data-color-mode="dark"] *));
+
+@theme {
+  --color-blush: #F6DDE5;
+  --color-cream: #FFF9F2;
+  --color-rose-gold: #C58B86;
+  --color-lavender: #E8DDF5;
+  --color-champagne: #D8B878;
+  --color-burgundy: #653B4A;
+  --color-espresso: #46353B;
+
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Theme 1: Classic Keepsake (Default) */
+:root,
+[data-theme="classic-blush"] {
+  --t-bg: #FFF9F2;
+  --t-surface: #FFF9F2;
+  --t-surface-alt: #F6DDE5;
+  --t-surface-soft: rgba(246, 221, 229, 0.38);
+  --t-header-bg: rgba(255, 249, 242, 0.92);
+  --t-text: #46353B;
+  --t-text-muted: rgba(70, 53, 59, 0.75);
+  --t-accent: #653B4A;
+  --t-accent-hover: #46353B;
+  --t-accent-contrast: #FFF9F2;
+  --t-secondary: #C58B86;
+  --t-gold: #D8B878;
+  --t-border: rgba(216, 184, 120, 0.45);
+  --t-font-display: "Cormorant Garamond", Georgia, serif;
+  --t-font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --t-bg-image:
+    radial-gradient(circle at 18% 15%, rgba(246, 221, 229, 0.55) 0%, transparent 45%),
+    radial-gradient(circle at 82% 20%, rgba(232, 221, 245, 0.45) 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(216, 184, 120, 0.14) 0%, transparent 50%),
+    radial-gradient(rgba(197, 139, 134, 0.12) 1px, transparent 1px);
+  --t-card-gradient: linear-gradient(145deg, rgba(255, 249, 242, 0.96), rgba(246, 221, 229, 0.35));
+  --t-shadow: 0 12px 32px -12px rgba(101, 59, 74, 0.14);
+}
+
+/* Theme 2: Celestial Dreams (Midnight Indigo + Moonlight Cream + Starlight Gold) */
+[data-theme="celestial-dreams"] {
+  --t-bg: #10142A;
+  --t-surface: #171D3B;
+  --t-surface-alt: #242C56;
+  --t-surface-soft: rgba(36, 44, 86, 0.65);
+  --t-header-bg: rgba(16, 20, 42, 0.92);
+  --t-text: #F4F1EA;
+  --t-text-muted: rgba(244, 241, 234, 0.78);
+  --t-accent: #E5C474;
+  --t-accent-hover: #F2D791;
+  --t-accent-contrast: #10142A;
+  --t-secondary: #B5BCE8;
+  --t-gold: #E5C474;
+  --t-border: rgba(229, 196, 116, 0.38);
+  --t-font-display: "Cinzel", Georgia, serif;
+  --t-font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --t-bg-image:
+    radial-gradient(circle at 20% 18%, rgba(181, 188, 232, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 80% 24%, rgba(229, 196, 116, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(65, 79, 150, 0.24) 0%, transparent 50%),
+    radial-gradient(rgba(229, 196, 116, 0.22) 1px, transparent 1px);
+  --t-card-gradient: linear-gradient(145deg, rgba(23, 29, 59, 0.96), rgba(36, 44, 86, 0.68));
+  --t-shadow: 0 16px 36px -12px rgba(4, 6, 18, 0.65);
+}
+
+/* Theme 3: Enchanted Forest (Woodland Ivory + Fern Emerald + Antique Brass) */
+[data-theme="enchanted-forest"] {
+  --t-bg: #F6F5EE;
+  --t-surface: #FAF9F3;
+  --t-surface-alt: #DCE6DA;
+  --t-surface-soft: rgba(220, 230, 218, 0.55);
+  --t-header-bg: rgba(246, 245, 238, 0.92);
+  --t-text: #272A24;
+  --t-text-muted: rgba(39, 42, 36, 0.76);
+  --t-accent: #244A37;
+  --t-accent-hover: #183426;
+  --t-accent-contrast: #FAF9F3;
+  --t-secondary: #68856B;
+  --t-gold: #C8A25A;
+  --t-border: rgba(200, 162, 90, 0.48);
+  --t-font-display: "Fraunces", Georgia, serif;
+  --t-font-body: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  --t-bg-image:
+    radial-gradient(circle at 18% 18%, rgba(220, 230, 218, 0.7) 0%, transparent 46%),
+    radial-gradient(circle at 84% 22%, rgba(200, 162, 90, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 50% 88%, rgba(104, 133, 107, 0.14) 0%, transparent 52%),
+    radial-gradient(rgba(36, 74, 55, 0.11) 1px, transparent 1px);
+  --t-card-gradient: linear-gradient(145deg, rgba(250, 249, 243, 0.96), rgba(220, 230, 218, 0.45));
+  --t-shadow: 0 12px 32px -12px rgba(36, 74, 55, 0.14);
+}
+
+/* Theme 4: Art Deco Romance (Champagne Pearl + Velvet Crimson + Brushed Brass) */
+[data-theme="art-deco-romance"] {
+  --t-bg: #FAF3E8;
+  --t-surface: #FFFBF5;
+  --t-surface-alt: #EAD2D6;
+  --t-surface-soft: rgba(234, 210, 214, 0.45);
+  --t-header-bg: rgba(250, 243, 232, 0.94);
+  --t-text: #1F191C;
+  --t-text-muted: rgba(31, 25, 28, 0.75);
+  --t-accent: #6E1E32;
+  --t-accent-hover: #4C1221;
+  --t-accent-contrast: #FFFBF5;
+  --t-secondary: #A65E6E;
+  --t-gold: #D5AF5B;
+  --t-border: rgba(213, 175, 91, 0.55);
+  --t-font-display: "Bodoni Moda", Georgia, serif;
+  --t-font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --t-bg-image:
+    radial-gradient(circle at 18% 15%, rgba(213, 175, 91, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 84% 20%, rgba(234, 210, 214, 0.52) 0%, transparent 46%),
+    radial-gradient(circle at 50% 85%, rgba(110, 30, 50, 0.08) 0%, transparent 50%),
+    radial-gradient(rgba(213, 175, 91, 0.16) 1px, transparent 1px);
+  --t-card-gradient: linear-gradient(145deg, rgba(255, 251, 245, 0.97), rgba(234, 210, 214, 0.35));
+  --t-shadow: 0 14px 34px -12px rgba(110, 30, 50, 0.16);
+}
+
+/* Global Dark Mode Palettes (preserving each theme's luxury accent) */
+.dark,
+[data-color-mode="dark"] {
+  --t-bg: #141115;
+  --t-surface: #1D1820;
+  --t-surface-alt: #2A222E;
+  --t-surface-soft: rgba(42, 34, 46, 0.75);
+  --t-header-bg: rgba(20, 17, 21, 0.92);
+  --t-text: #F7F1EB;
+  --t-text-muted: rgba(247, 241, 235, 0.72);
+  --t-accent: #E8B8C6;
+  --t-accent-hover: #F5CED9;
+  --t-accent-contrast: #191217;
+  --t-secondary: #D49C96;
+  --t-gold: #DFBD78;
+  --t-border: rgba(223, 189, 120, 0.3);
+  --t-bg-image:
+    radial-gradient(circle at 18% 15%, rgba(197, 139, 134, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 82% 20%, rgba(216, 184, 120, 0.1) 0%, transparent 45%),
+    radial-gradient(rgba(223, 189, 120, 0.14) 1px, transparent 1px);
+  --t-card-gradient: linear-gradient(145deg, rgba(29, 24, 32, 0.97), rgba(42, 34, 46, 0.72));
+  --t-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.65);
+}
+
+.dark[data-theme="enchanted-forest"],
+[data-color-mode="dark"][data-theme="enchanted-forest"] {
+  --t-bg: #0F1713;
+  --t-surface: #16221C;
+  --t-surface-alt: #203128;
+  --t-surface-soft: rgba(32, 49, 40, 0.78);
+  --t-header-bg: rgba(15, 23, 19, 0.92);
+  --t-accent: #9AD4AE;
+  --t-accent-hover: #B8E5C8;
+  --t-accent-contrast: #0D1912;
+  --t-secondary: #7FAD8C;
+  --t-gold: #D3AE64;
+  --t-border: rgba(211, 174, 100, 0.3);
+  --t-card-gradient: linear-gradient(145deg, rgba(22, 34, 28, 0.97), rgba(32, 49, 40, 0.74));
+}
+
+.dark[data-theme="art-deco-romance"],
+[data-color-mode="dark"][data-theme="art-deco-romance"] {
+  --t-bg: #161114;
+  --t-surface: #21191E;
+  --t-surface-alt: #2F2129;
+  --t-surface-soft: rgba(47, 33, 41, 0.78);
+  --t-header-bg: rgba(22, 17, 20, 0.92);
+  --t-accent: #F0B6C2;
+  --t-accent-hover: #F7CCD5;
+  --t-accent-contrast: #1B1014;
+  --t-secondary: #C88392;
+  --t-gold: #DFBA66;
+  --t-border: rgba(223, 186, 102, 0.34);
+  --t-card-gradient: linear-gradient(145deg, rgba(33, 25, 30, 0.97), rgba(47, 33, 41, 0.74));
+}
+
+.dark[data-theme="celestial-dreams"],
+[data-color-mode="dark"][data-theme="celestial-dreams"] {
+  --t-bg: #0B0E1F;
+  --t-surface: #131833;
+  --t-surface-alt: #1D244A;
+  --t-surface-soft: rgba(29, 36, 74, 0.78);
+  --t-header-bg: rgba(11, 14, 31, 0.94);
+  --t-accent: #E8C777;
+  --t-accent-contrast: #0B0E1F;
+}
+
+/* Force explicit Light mode on Celestial Dreams if toggled to Light */
+[data-color-mode="light"][data-theme="celestial-dreams"] {
+  --t-bg: #F3F5FC;
+  --t-surface: #FFFFFF;
+  --t-surface-alt: #E4E8F8;
+  --t-surface-soft: rgba(228, 232, 248, 0.65);
+  --t-header-bg: rgba(243, 245, 252, 0.94);
+  --t-text: #1B2142;
+  --t-text-muted: rgba(27, 33, 66, 0.75);
+  --t-accent: #2C376E;
+  --t-accent-hover: #1D2550;
+  --t-accent-contrast: #FFFFFF;
+  --t-secondary: #5B67A8;
+  --t-gold: #C7A049;
+  --t-border: rgba(199, 160, 73, 0.42);
+  --t-card-gradient: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(228, 232, 248, 0.55));
+  --t-shadow: 0 12px 32px -12px rgba(27, 33, 66, 0.14);
+}
+
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--t-bg);
+    color: var(--t-text);
+    font-family: var(--t-font-body);
+  }
+
+  body {
+    background-color: var(--t-bg);
+    color: var(--t-text);
+    font-family: var(--t-font-body);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-serif, .font-display {
+    font-family: var(--t-font-display);
+    text-wrap: balance;
+  }
+}
+
+.luxury-damask-bg {
+  background-color: var(--t-bg);
+  background-image: var(--t-bg-image);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+}
+
+.vellum-card {
+  background: var(--t-card-gradient);
+  border: 1px solid var(--t-border);
+  box-shadow: var(--t-shadow);
+}
+
+/* Soft animated gold border shimmer */
+@keyframes goldBorderPulse {
+  0%, 100% {
+    border-color: var(--t-border);
+    box-shadow: var(--t-shadow);
+  }
+  50% {
+    border-color: var(--t-gold);
+    box-shadow: 0 14px 36px -10px rgba(216, 184, 120, 0.28);
+  }
+}
+
+.gold-animated-border {
+  animation: goldBorderPulse 4.5s ease-in-out infinite;
+}
+
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-slow-spin {
+  animation: slowSpin 16s linear infinite;
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-gentle-float {
+  animation: gentleFloat 4.2s ease-in-out infinite;
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.animate-star-twinkle {
+  animation: starTwinkle 2.8s ease-in-out infinite;
+}
+
+/* 3D Perspective helpers for Gift Boxes & Envelopes */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slow-spin,
+  .animate-gentle-float,
+  .animate-star-twinkle,
+  .gold-animated-border {
+    animation: none !important;
+  }
+}

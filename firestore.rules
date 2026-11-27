@@ -1,0 +1,321 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerUser(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isOwner() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'davil.ak47ak47@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints (Anti-Update-Gap) ---
+    function isValidPrivateProfile(data, userId, docId) {
+      return docId == 'info'
+        && data.keys().hasAll([
+          'uid', 'displayName', 'email', 'photoUrl', 'themePreset',
+          'colorMode', 'language', 'notificationsEnabled', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoUrl', 'themePreset',
+          'colorMode', 'language', 'notificationsEnabled', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid && data.uid.size() <= 128
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() <= 160
+        && data.photoUrl is string && data.photoUrl.size() <= 500
+        && data.themePreset in ['classic-blush', 'celestial-dreams', 'enchanted-forest', 'art-deco-romance']
+        && data.colorMode in ['light', 'dark', 'system']
+        && data.language is string && data.language.size() <= 16
+        && data.notificationsEnabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data, userId, projectId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'name', 'recipientName', 'theme', 'status',
+          'archived', 'remoteId', 'slug', 'shareUrl', 'itemCount', 'workspace',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'name', 'recipientName', 'theme', 'status',
+          'archived', 'remoteId', 'slug', 'shareUrl', 'itemCount', 'workspace',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == projectId && isValidId(data.id)
+        && data.ownerUid is string && data.ownerUid == userId && data.ownerUid == request.auth.uid && data.ownerUid.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.recipientName is string && data.recipientName.size() <= 120
+        && data.theme in ['classic-blush', 'celestial-dreams', 'enchanted-forest', 'art-deco-romance']
+        && data.status in ['draft', 'published']
+        && data.archived is bool
+        && data.remoteId is string && data.remoteId.size() <= 128
+        && data.slug is string && data.slug.size() <= 128
+        && data.shareUrl is string && data.shareUrl.size() <= 300
+        && data.itemCount is int && data.itemCount >= 0 && data.itemCount <= 5000
+        && data.workspace is map && data.workspace.keys().size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContact(data, userId, contactId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'name', 'relationship', 'email', 'phone', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'name', 'relationship', 'email', 'phone', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == contactId && isValidId(data.id)
+        && data.ownerUid is string && data.ownerUid == userId && data.ownerUid == request.auth.uid && data.ownerUid.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.relationship is string && data.relationship.size() <= 80
+        && data.email is string && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 40
+        && data.notes is string && data.notes.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedLink(data, userId, linkId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'title', 'url', 'platform', 'category', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'title', 'url', 'platform', 'category', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == linkId && isValidId(data.id)
+        && data.ownerUid is string && data.ownerUid == userId && data.ownerUid == request.auth.uid && data.ownerUid.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 1000
+        && data.platform is string && data.platform.size() <= 40
+        && data.category in ['media', 'generated-gift', 'reference']
+        && data.notes is string && data.notes.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMediaRef(data, userId, mediaId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'title', 'kind', 'url', 'mimeType', 'sizeBytes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'title', 'kind', 'url', 'mimeType', 'sizeBytes', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == mediaId && isValidId(data.id)
+        && data.ownerUid is string && data.ownerUid == userId && data.ownerUid == request.auth.uid && data.ownerUid.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.kind in ['photo', 'video', 'audio', 'background', 'template']
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 1000
+        && data.mimeType is string && data.mimeType.size() <= 120
+        && data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 536870912
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppConfig(data, configId) {
+      return configId == 'public'
+        && data.keys().hasAll([
+          'id', 'ownerUid', 'announcementBanner', 'maintenanceNotice', 'maintenanceMode', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'announcementBanner', 'maintenanceNotice', 'maintenanceMode', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == 'public'
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && data.ownerUid.size() <= 128
+        && data.announcementBanner is string && data.announcementBanner.size() <= 320
+        && data.maintenanceNotice is string && data.maintenanceNotice.size() <= 400
+        && data.maintenanceMode is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. User Private Profile & Preferences (Split PII strategy)
+    match /users/{userId}/private/{docId} {
+      allow get: if isValidId(userId) && isValidId(docId) && isOwnerUser(userId);
+      allow list: if isOwnerUser(userId) && existing().uid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(userId) && isValidId(docId)
+        && isOwnerUser(userId)
+        && isValidPrivateProfile(incoming(), userId, docId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId) && isValidId(docId)
+        && isOwnerUser(userId)
+        && isValidPrivateProfile(incoming(), userId, docId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'email', 'photoUrl', 'themePreset', 'colorMode', 'language', 'notificationsEnabled', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'themePreset', 'colorMode', 'language', 'notificationsEnabled', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(docId) && isOwnerUser(userId);
+    }
+
+    // 2. User Gift Projects
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isValidId(userId) && isValidId(projectId) && isOwnerUser(userId);
+      allow list: if isOwnerUser(userId) && existing().ownerUid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(userId) && isValidId(projectId)
+        && isOwnerUser(userId)
+        && isValidProject(incoming(), userId, projectId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId) && isValidId(projectId)
+        && isOwnerUser(userId)
+        && isValidProject(incoming(), userId, projectId)
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'recipientName', 'theme', 'status', 'archived', 'remoteId', 'slug', 'shareUrl', 'itemCount', 'workspace', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['archived', 'updatedAt'])
+        );
+      allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(projectId) && isOwnerUser(userId);
+    }
+
+    // 3. User Private Contacts
+    match /users/{userId}/contacts/{contactId} {
+      allow get: if isValidId(userId) && isValidId(contactId) && isOwnerUser(userId);
+      allow list: if isOwnerUser(userId) && existing().ownerUid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(userId) && isValidId(contactId)
+        && isOwnerUser(userId)
+        && isValidContact(incoming(), userId, contactId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId) && isValidId(contactId)
+        && isOwnerUser(userId)
+        && isValidContact(incoming(), userId, contactId)
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'relationship', 'email', 'phone', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(contactId) && isOwnerUser(userId);
+    }
+
+    // 4. User Private Saved Links
+    match /users/{userId}/savedLinks/{linkId} {
+      allow get: if isValidId(userId) && isValidId(linkId) && isOwnerUser(userId);
+      allow list: if isOwnerUser(userId) && existing().ownerUid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(userId) && isValidId(linkId)
+        && isOwnerUser(userId)
+        && isValidSavedLink(incoming(), userId, linkId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId) && isValidId(linkId)
+        && isOwnerUser(userId)
+        && isValidSavedLink(incoming(), userId, linkId)
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'url', 'platform', 'category', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(linkId) && isOwnerUser(userId);
+    }
+
+    // 5. User Private Media Library References
+    match /users/{userId}/mediaRefs/{mediaId} {
+      allow get: if isValidId(userId) && isValidId(mediaId) && isOwnerUser(userId);
+      allow list: if isOwnerUser(userId) && existing().ownerUid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(userId) && isValidId(mediaId)
+        && isOwnerUser(userId)
+        && isValidMediaRef(incoming(), userId, mediaId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId) && isValidId(mediaId)
+        && isOwnerUser(userId)
+        && isValidMediaRef(incoming(), userId, mediaId)
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'kind', 'url', 'mimeType', 'sizeBytes', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(mediaId) && isOwnerUser(userId);
+    }
+
+    // 6. Owner Admin Markers (Read self only; never client-writable)
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // 7. Owner-Managed App Config (Non-sensitive notice banner)
+    match /appConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'public' && isSignedIn();
+      allow list: if false;
+      allow create: if isOwner()
+        && isValidId(configId)
+        && isValidAppConfig(incoming(), configId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner()
+        && isValidId(configId)
+        && isValidAppConfig(incoming(), configId)
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'announcementBanner', 'maintenanceNotice', 'maintenanceMode', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}

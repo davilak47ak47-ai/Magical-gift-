@@ -1,0 +1,402 @@
+{
+  "entities": {
+    "UserPrivateProfile": {
+      "title": "User Private Profile",
+      "description": "Strict UID-isolated Google profile, theme mode, language, and notification settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "themePreset": {
+          "type": "string",
+          "enum": ["classic-blush", "celestial-dreams", "enchanted-forest", "art-deco-romance"]
+        },
+        "colorMode": {
+          "type": "string",
+          "enum": ["light", "dark", "system"]
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "notificationsEnabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoUrl",
+        "themePreset",
+        "colorMode",
+        "language",
+        "notificationsEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProject": {
+      "title": "User Gift Project",
+      "description": "Private keepsake gift project belonging exclusively to one authenticated user UID.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "recipientName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["classic-blush", "celestial-dreams", "enchanted-forest", "art-deco-romance"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published"]
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "remoteId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "slug": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "shareUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "itemCount": {
+          "type": "integer"
+        },
+        "workspace": {
+          "type": "object",
+          "description": "Native Firestore Map of sanitized gift workspace settings and media references."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "name",
+        "recipientName",
+        "theme",
+        "status",
+        "archived",
+        "remoteId",
+        "slug",
+        "shareUrl",
+        "itemCount",
+        "workspace",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserContact": {
+      "title": "User Private Contact",
+      "description": "Private recipient contact saved inside the signed-in user's isolated account.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "relationship": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "name",
+        "relationship",
+        "email",
+        "phone",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserSavedLink": {
+      "title": "User Saved Link",
+      "description": "Private saved social media URL or generated gift share link for one user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "platform": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "enum": ["media", "generated-gift", "reference"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "title",
+        "url",
+        "platform",
+        "category",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserMediaRef": {
+      "title": "User Private Media Reference",
+      "description": "Private metadata reference for photos, audio, video, or backgrounds belonging to one user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["photo", "video", "audio", "background", "template"]
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "sizeBytes": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "title",
+        "kind",
+        "url",
+        "mimeType",
+        "sizeBytes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMarker": {
+      "title": "Owner Admin Marker",
+      "description": "Server-managed marker granting owner panel visibility.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["owner"]
+        }
+      },
+      "required": ["role"]
+    },
+    "PublicAppConfig": {
+      "title": "Owner-Managed Public App Config",
+      "description": "Non-sensitive owner notice settings readable by signed-in users and writable only by the owner.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["public"]
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "announcementBanner": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "maintenanceNotice": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "maintenanceMode": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "announcementBanner",
+        "maintenanceNotice",
+        "maintenanceMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Private Google profile & user workspace preferences strictly isolated by UID."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/UserProject" },
+      "description": "User's private keepsake projects, drafts, published links, and archives."
+    },
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/UserContact" },
+      "description": "User's private contacts and gift recipients."
+    },
+    "/users/{userId}/savedLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/UserSavedLink" },
+      "description": "User's private saved social media URLs and generated gift links."
+    },
+    "/users/{userId}/mediaRefs/{mediaId}": {
+      "schema": { "$ref": "#/entities/UserMediaRef" },
+      "description": "User's private media library metadata index."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Optional owner admin role lookup document."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PublicAppConfig" },
+      "description": "Owner-controlled non-sensitive app announcement and notice configuration."
+    }
+  }
+}

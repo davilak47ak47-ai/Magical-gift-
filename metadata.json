@@ -1,0 +1,6 @@
+{
+  "name": "The Magical Gift",
+  "description": "A luxury interactive surprise keepsake with 3D gift boxes, wax-sealed secret letters, video and music rooms, personal notes, and a complete content manager.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
